@@ -11,17 +11,16 @@ if (GetTaskbarLocation.TryGet(out string? savedLocation))
 ```
 
 Reads only `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3\Settings`.
-As in the AHK original, byte offset 12 of the binary value maps 0 to `"Left"`, 1 to
+Byte offset 12 of the binary value maps 0 to `"Left"`, 1 to
 `"Top"`, 2 to `"Right"`, and every other byte to `"Bottom"`. A missing key or value,
 or a binary payload shorter than 13 bytes, also returns `"Bottom"`.
 This reports the saved setting, which may differ from the visible taskbar; it does
 not query monitor-specific taskbars. No registry settings are changed.
 
-C# exception policy: unlike the original catch-all fallback, `Get()` throws
+`Get()` throws
 `System.ComponentModel.Win32Exception` for registry read/access errors or a
 non-binary value. `TryGet` returns `false` with `null` for these failures;
 fallbacks are successful results. Other exceptions propagate from either method.
-The original version 1.0.1 is retained for this first C# API.
 
 Build and run the dependency-free console tests:
 

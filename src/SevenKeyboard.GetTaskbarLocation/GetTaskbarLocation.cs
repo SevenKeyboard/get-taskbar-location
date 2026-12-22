@@ -63,7 +63,7 @@ public static partial class GetTaskbarLocation
             if (dataSize > data.Length)
                 throw new Win32Exception(ErrorInvalidData);
 
-            // AHK SubStr(hex, 25, 2) selects exactly this byte, not a DWORD.
+            // The location is this single byte, not a DWORD.
             return dataSize <= 12 ? "Bottom" : data[12] switch
             {
                 0 => "Left",
