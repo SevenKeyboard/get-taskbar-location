@@ -41,6 +41,8 @@ public static partial class GetTaskbarLocation
 
     internal static string Get(SettingsReader read)
     {
+        // StuckRects3 normally takes 48 bytes. Bound both allocation and repeated growth.
+        const int maxSettingsBytes = 64 * 1024;
         byte[] data = new byte[48];
         while (true)
         {
@@ -52,7 +54,10 @@ public static partial class GetTaskbarLocation
             // RegGetValueW leaves a too-small buffer undefined. Retry before decoding any byte.
             if (result == ErrorMoreData && dataSize > data.Length)
             {
-                data = new byte[checked((int)dataSize)];
+                if (dataSize > maxSettingsBytes)
+                    throw new Win32Exception(ErrorInvalidData);
+                int capacity = System.Math.Max((int)dataSize, data.Length * 2);
+                data = new byte[System.Math.Min(capacity, maxSettingsBytes)];
                 continue;
             }
 

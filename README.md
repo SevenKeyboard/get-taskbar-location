@@ -1,6 +1,6 @@
 # GetTaskbarLocation
 
-Reads the current user's saved taskbar location on .NET 10 for Windows; version 1.0.1.
+Reads the current user's saved taskbar location on .NET 10 for Windows; version 1.0.2.
 
 ```csharp
 using SevenKeyboard;
@@ -19,7 +19,7 @@ not query monitor-specific taskbars. No registry settings are changed.
 
 `Get()` throws
 `System.ComponentModel.Win32Exception` for registry read/access errors or a
-non-binary value. `TryGet` returns `false` with `null` for these failures;
+non-binary value or a payload exceeding 64 KiB. `TryGet` returns `false` with `null` for these failures;
 fallbacks are successful results. Other exceptions propagate from either method.
 
 Build and run the dependency-free console tests:

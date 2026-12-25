@@ -74,6 +74,18 @@ ExpectFailure((byte[] data, out uint type, ref uint size) =>
     return 234;
 }, 234, "Non-growing ERROR_MORE_DATA fails without looping");
 
+ExpectFailure(Status(234), 13, "Reject an unrepresentable required size");
+ExpectFailure(Binary(new byte[65537]), 13, "Reject an oversized setting");
+ExpectSuccess(Binary(new byte[65536]), "Left", "Accept the largest supported setting");
+ExpectFailure((byte[] data, out uint type, ref uint size) =>
+{
+    if (data.Length > 65536)
+        throw new InvalidOperationException("Unbounded retry");
+    type = 3;
+    size++;
+    return 234;
+}, 13, "Stop a continuously growing value");
+
 // The seam is per call: failed calls and fallbacks must not cache a setting.
 int readCount = 0;
 GetTaskbarLocation.SettingsReader changing = (byte[] data, out uint type, ref uint size) =>
